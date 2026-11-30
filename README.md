@@ -12,7 +12,8 @@ Your computer (host)
     |
     +-- Linux development container
           Ubuntu image + .NET Feature + Azure CLI Feature (including Bicep)
-          VS Code server + C# / Bicep extensions + terminal + running API
+          VS Code server + C# / Bicep extensions + terminals
+          + optionally running API
             |
             +-- /workspaces/<folder> --> your project folder on the host
 
