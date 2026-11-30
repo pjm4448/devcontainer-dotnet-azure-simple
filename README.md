@@ -39,14 +39,16 @@ Host browser --> forwarded localhost port --> API on container port 8080
 3. Install and start a Docker engine. On Windows, Docker Desktop with the WSL 2
    backend is a common option. Use **Linux containers**, not Windows containers.
    Check Docker Desktop's current licensing requirements for your use.
-4. In a **host terminal**, check:
+   **Ensure Docker Desktop is running before proceeding.**
+4. In a **host terminal**, verify Docker is running and ready:
 
    ```text
    docker version
    ```
 
-   Both Client and Server should be reported. A missing engine/pipe error means
-   Docker is not ready yet.
+   Both Client and Server should be reported. A missing engine/pipe error or
+   "daemon not running" means Docker Desktop is not running yet. Start it and
+   try again.
 
 Internet access is needed to download the image, Features, tools, extensions, and
 restore dependencies. You do **not** need .NET, Azure CLI, or Bicep on the host.
