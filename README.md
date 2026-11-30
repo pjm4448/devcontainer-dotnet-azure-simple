@@ -404,14 +404,21 @@ Edit `devcontainer.json`, add the Feature with its options, and run
 | Symptom | Check |
 | --- | --- |
 | Cannot connect to Docker / missing Linux engine pipe | Start Docker Desktop on the host and select Linux containers. Check `docker version` in a host terminal. |
+| Container creation hangs or is slow | First container creation downloads and builds the image; this can take several minutes. If the **Dev Containers: Show Container Log** shows progress (pulling, installing, running post-create), wait. If truly stuck for over 10 minutes, check Docker logs. If a build fails, rebuild after fixing the issue. |
 | Downloads or restore fail | Check internet/proxy access; inspect **Dev Containers: Show Container Log**. After fixing restore access, rerun the documented build. Do not ignore a failed post-create command. |
 | `dotnet`, `az`, or `bicep` is missing | Check the remote indicator and open a new container terminal. Inspect the creation log; rebuild after fixing Feature configuration. |
+| Cannot find `az bicep version` | This command uses the Azure CLI's Bicep plugin; `bicep --version` uses the Bicep CLI binary. Run both; each reports different details. If only one works, check the creation log for Feature installation issues and rebuild. |
+| `dotnet build` or `dotnet run` fails with "command not found" | Confirm you are in a **container terminal**, not a host terminal. The remote indicator should show **Dev Container**. Host terminals do not have the installed tools. |
+| Changes to devcontainer.json don't take effect | A simple window reload does not apply configuration changes. Use **Dev Containers: Rebuild Container** in the Command Palette to recreate the environment. |
 | Container configuration change seems ignored | Use **Dev Containers: Rebuild Container**, not just reload/reopen. |
+| Extensions not loading or C# debugger unavailable | The Dev Container has its own VS Code server and extensions. Confirm C# Dev Kit is installed **inside the container** (check the Extensions view remote filter), not just on the host. If missing, install it. Allow project loading/indexing to complete before debugging. |
 | Browser cannot connect | Start the API, check its listening output, then use the Ports view's actual forwarded address. Do not browse to `0.0.0.0`. |
 | Port already in use inside container | Stop the API terminal with Ctrl+C or its debug session with Shift+F5 before launching another. Do not stop unrelated processes. |
 | Host port 8080 is busy | Use the alternate local port shown in Ports, or **Change Local Address Port** there. Container curl still uses 8080. |
 | F5 configuration is unavailable or breakpoint is unbound | Check C# Dev Kit is installed/enabled **in the container**, allow project loading/build to complete, and select **Debug HelloDevContainer**. |
 | Browser appears hung during debugging | A paused request cannot finish until you continue the debugger. |
+| Bicep compilation fails with an error | Check the Bicep file syntax and Azure resource schema. Bicep does not require Azure login or a live resource group to compile; most errors are syntax or schema issues. Run `az bicep build --file infra/main.bicep` and inspect the error message carefully. |
+| Git history is missing or unexpected | The workspace is bind-mounted from your host. If you open a different folder, it has its own Git history (or none). Ensure you opened the correct folder with the `.git` directory. |
 
 ## Official references
 
