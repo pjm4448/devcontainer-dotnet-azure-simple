@@ -44,6 +44,17 @@ Host browser --> forwarded localhost port --> API on container port 8080
 - This is a **development environment**, not a production image for the API.
   Stopping the API does not stop the development container.
 
+### Key concepts at a glance
+
+| Concept | Location | Persists After Rebuild? |
+| --- | --- | --- |
+| VS Code editor UI | Your host | Yes (always) |
+| `.NET`, `az`, `bicep` tools | Inside container | No (reinstalled from Features) |
+| Your source code | Host (bind-mounted) | Yes (lives on host, not in container) |
+| Running API process | Inside container | No (you stop it; it doesn't auto-restart) |
+| Changes to `devcontainer.json` | Your host | No (requires **Rebuild Container** to take effect) |
+| Files in `/tmp` or container home | Inside container | No (destroyed on rebuild) |
+
 ## 2. Prerequisites on the host
 
 1. Install [VS Code](https://code.visualstudio.com/).
@@ -66,6 +77,9 @@ Internet access is needed to download the image, Features, tools, extensions, an
 restore dependencies. You do **not** need .NET, Azure CLI, or Bicep on the host.
 C# Dev Kit has its own [licensing terms](https://code.visualstudio.com/docs/csharp/cs-dev-kit-faq).
 
+**First container creation takes 3–5 minutes and ~2–3 GB of disk space.** The image
+is cached after the first build; subsequent opens reuse it and are much faster.
+
 ## 3. Open and try the example
 
 1. Open this folder in VS Code.
@@ -76,6 +90,10 @@ C# Dev Kit has its own [licensing terms](https://code.visualstudio.com/docs/csha
 4. Open a **new VS Code terminal**. From now on, all shell commands in this guide
    are **Bash commands inside the container, from the project root**, unless
    explicitly labelled otherwise. Container paths use `/`, even on a Windows host.
+
+   ⚠️ **Important:** Check the bottom-left remote indicator. It must show **Dev Container**
+   before running commands. A host terminal does not have the installed tools and will
+   report "command not found".
 5. Check the installed tools:
 
    ```bash
@@ -98,6 +116,11 @@ C# Dev Kit has its own [licensing terms](https://code.visualstudio.com/docs/csha
    Browser** for **Hello Dev Container API**. Normally the host URL is
    <http://localhost:8080/>. If that host port was busy, use the actual forwarded
    address in the Ports view instead.
+
+   **Note:** The API always listens on container port 8080 (inside Linux). The **Ports**
+   view automatically forwards it to your host, usually at `localhost:8080`. If port 8080
+   is busy on your host, the forwarded address will be different—always check the
+   **Ports** view for the correct address.
 
    Expected response:
 
@@ -169,7 +192,9 @@ are not. The project targets `net10.0`.
 [`launchSettings.json`](src/HelloDevContainer/Properties/launchSettings.json)
 is shared by `dotnet run` and C# Dev Kit. Its `http` profile binds to
 `http://0.0.0.0:8080`: all container interfaces, not an address to type in your host
-browser. Visit the forwarded **localhost** address instead.
+browser. **`0.0.0.0` means "all container network interfaces"—it is not a browsable address.**
+Instead, open the API using the **Ports** view, which shows the actual forwarded host port
+(usually `localhost:8080`). You can also use `curl http://localhost:8080` inside the container.
 
 [`.vscode/launch.json`](.vscode/launch.json) uses C# Dev Kit's `dotnet` debugger
 with the project path. It builds/launches the project without a hard-coded DLL
@@ -244,6 +269,10 @@ checking it does not verify the container.
 ### Exercise 2: Run, edit, and observe the API
 
 **Goal:** Connect source files, an application process, and port forwarding.
+
+**Note:** The API does not start automatically. You must manually run it with `dotnet run`
+in a container terminal. After stopping it (Ctrl+C), it will not restart unless you run the
+command again.
 
 1. Run the app in a **container terminal**:
 
@@ -412,6 +441,16 @@ Edit `devcontainer.json`, add the Feature with its options, and run
 **Dev Containers: Rebuild Container** to see it installed.
 
 ## 7. Troubleshooting
+
+### Common mistakes to avoid
+
+- **Running `dotnet run` in a host terminal instead of a container terminal:** The host does not have .NET installed. Check the remote indicator—it must show **Dev Container**.
+- **Trying to browse to `0.0.0.0:8080`:** This is not a valid host URL. Use the **Ports** view to open the browser, or manually browse to the forwarded address (usually `localhost:8080`).
+- **Expecting auto-reload of the API:** Plain `dotnet run` does not watch for changes. After editing source, press **Ctrl+C** to stop it, then rerun the command to rebuild and restart.
+- **Multiple APIs fighting for port 8080:** Always stop the previous API process before starting a new one, or run them in separate containers.
+- **Configuration changes not taking effect:** A window reload or reopen is not enough. Use **Dev Containers: Rebuild Container** to recreate the environment.
+
+### Troubleshooting table
 
 | Symptom | Check |
 | --- | --- |
