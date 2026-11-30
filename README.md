@@ -108,6 +108,7 @@ certificates do not distract from learning containers. No Azure service is calle
 ```text
 .devcontainer/
   devcontainer.json                Development environment definition
+  devcontainer-lock.json           Resolved Feature versions and digests
 .vscode/
   launch.json                      Named F5 debugging configuration
 src/HelloDevContainer/
