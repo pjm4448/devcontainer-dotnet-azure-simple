@@ -345,7 +345,61 @@ rm .devcontainer-learning-scratch.txt
 rm -f /tmp/devcontainer-learning-scratch.txt
 ```
 
-## 6. Troubleshooting
+## 6. Next steps after completing the exercises
+
+This tutorial teaches Dev Containers, .NET, and infrastructure basics locally.
+After you finish the five exercises, here are realistic ways to build on what
+you've learned:
+
+### Write a production Dockerfile for the API
+
+The Dev Container image is for development. To run the API in production or share
+it as a standalone container, write a **multi-stage Dockerfile** that:
+
+- Builds the .NET project with the SDK (similar to the `dotnet build` you do in
+  Exercise 2)
+- Publishes to a runtime-only base image (smaller, no SDK or dev tools)
+- Exposes port 8080
+
+This directly extends what you learn here: understanding how container images are
+built in layers, what a base image is, and how Features are reusable installers.
+
+### Deploy the Bicep template to Azure
+
+Exercise 4 shows Bicep compilation locally. To see your infrastructure deploy:
+
+1. Create or use an existing Azure subscription.
+2. Run `az login` inside the container to authenticate.
+3. Create a resource group: `az group create --name <name> --location <region>`.
+4. Deploy the template: `az deployment group create --resource-group <name> --template-file infra/main.json`.
+
+This validates the infrastructure you designed, though it incurs Azure costs. See
+[Azure CLI deployment](https://learn.microsoft.com/cli/azure/deployment/group) for
+details.
+
+### Share the Dev Container configuration with your team
+
+Commit [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) to
+your repository. When teammates clone the repository and open it in VS Code, they
+can run **Dev Containers: Reopen in Container** to get the same development
+environment—same .NET version, same tools, same extensions—without manual setup.
+
+This is a core Dev Containers use case: **reproducible development environments
+across team members and CI/CD pipelines**.
+
+### Extend the Dev Container with more Features
+
+The [Dev Containers Features marketplace](https://containers.dev/features) includes
+hundreds of reusable installers. You can add, for example:
+
+- `github-cli` to use `gh` commands
+- `python` for a Python runtime
+- `docker-in-docker` to run containers from inside the container
+
+Edit `devcontainer.json`, add the Feature with its options, and run
+**Dev Containers: Rebuild Container** to see it installed.
+
+## 7. Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
