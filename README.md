@@ -4,6 +4,18 @@ A small, working **image + Features** example with .NET 10 LTS, a one-endpoint
 ASP.NET Core API, and five guided exercises. No Dockerfile, Docker Compose,
 Azure account, or Azure deployment is needed.
 
+## Get the code
+
+Clone this repository and open it in VS Code:
+
+```bash
+git clone https://github.com/pjm4448/devcontainer-dotnet-azure-simple.git
+cd devcontainer-dotnet-azure-simple
+code .
+```
+
+Then proceed to **Prerequisites on the host** to get your environment set up.
+
 ## 1. The mental model
 
 ```text
